@@ -27,10 +27,11 @@ func (sysClock) Now() time.Time {
 
 // Book remembers keys for a fixed TTL.
 type Book struct {
-	mu    sync.Mutex
-	ttl   time.Duration
-	clock Clock
-	items map[string]time.Time
+	mu      sync.Mutex
+	ttl     time.Duration
+	clock   Clock
+	items   map[string]time.Time
+	scratch []string
 }
 
 func New(ttl time.Duration) (*Book, error) {
@@ -92,14 +93,18 @@ func (b *Book) Keys() []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	now := b.clock.Now()
-	out := make([]string, 0, len(b.items))
+	if cap(b.scratch) < len(b.items) {
+		b.scratch = make([]string, 0, len(b.items))
+	} else {
+		b.scratch = b.scratch[:0]
+	}
 	for key, exp := range b.items {
 		if now.Before(exp) {
-			out = append(out, key)
+			b.scratch = append(b.scratch, key)
 		} else {
 			delete(b.items, key)
 		}
 	}
-	sort.Strings(out)
-	return out
+	sort.Strings(b.scratch)
+	return b.scratch
 }
