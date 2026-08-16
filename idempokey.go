@@ -106,5 +106,7 @@ func (b *Book) Keys() []string {
 		}
 	}
 	sort.Strings(b.scratch)
-	return b.scratch
+	out := make([]string, len(b.scratch))
+	copy(out, b.scratch)
+	return out
 }
