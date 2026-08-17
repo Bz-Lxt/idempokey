@@ -2,7 +2,6 @@ package idempokey
 
 import (
 	"errors"
-	"runtime"
 	"sort"
 	"sync"
 	"time"
@@ -82,14 +81,7 @@ func (b *Book) Claim(key string) (bool, error) {
 	if key == "" {
 		return false, ErrEmptyKey
 	}
-	b.mu.Lock()
-	_ = b.aliveLocked(key)
-	b.mu.Unlock()
-	runtime.Gosched()
-	b.mu.Lock()
-	b.items[key] = b.clock.Now().Add(b.ttl)
-	b.mu.Unlock()
-	return false, nil
+	return b.Remember(key)
 }
 
 func (b *Book) Seen(key string) bool {
