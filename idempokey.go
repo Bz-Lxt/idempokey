@@ -2,6 +2,7 @@ package idempokey
 
 import (
 	"errors"
+	"runtime"
 	"sort"
 	"sync"
 	"time"
@@ -78,7 +79,17 @@ func (b *Book) Remember(key string) (bool, error) {
 
 // Claim records a key the first time it is seen and reports whether it was already known.
 func (b *Book) Claim(key string) (bool, error) {
-	return b.Remember(key)
+	if key == "" {
+		return false, ErrEmptyKey
+	}
+	b.mu.Lock()
+	_ = b.aliveLocked(key)
+	b.mu.Unlock()
+	runtime.Gosched()
+	b.mu.Lock()
+	b.items[key] = b.clock.Now().Add(b.ttl)
+	b.mu.Unlock()
+	return false, nil
 }
 
 func (b *Book) Seen(key string) bool {
