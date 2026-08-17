@@ -1,6 +1,7 @@
 package idempokey
 
 import (
+	"context"
 	"errors"
 	"sort"
 	"sync"
@@ -102,4 +103,11 @@ func (b *Book) Keys() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+func (b *Book) RememberContext(ctx context.Context, key string) (bool, error) {
+	if err := ctx.Err(); err != nil {
+		return false, err
+	}
+	return b.Remember(key)
 }
