@@ -76,6 +76,11 @@ func (b *Book) Remember(key string) (bool, error) {
 	return false, nil
 }
 
+// Claim records a key the first time it is seen and reports whether it was already known.
+func (b *Book) Claim(key string) (bool, error) {
+	return b.Remember(key)
+}
+
 func (b *Book) Seen(key string) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
